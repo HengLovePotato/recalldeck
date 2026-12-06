@@ -1,1 +1,106 @@
 @import 'tailwindcss';
+
+/*
+ * RecallDeck design tokens.
+ * Paper-and-ink palette: warm off-white "paper", deep indigo "ink" for actions, amber for streaks.
+ * Card faces use a serif to feel like handwritten index cards; UI chrome stays in the system sans.
+ */
+@theme {
+	--font-sans:
+		ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--font-card: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+
+	--color-paper: #f6f4ef;
+	--color-surface: #ffffff;
+	--color-ink: #1d2433;
+	--color-muted: #5a6376;
+	--color-line: #e4dfd4;
+	--color-line-strong: #cfc8b9;
+
+	--color-brand: #3546a8;
+	--color-brand-hover: #2a3890;
+	--color-brand-soft: #e9ecfb;
+	--color-flame: #d97a06;
+	--color-flame-soft: #fdf1dc;
+
+	--color-again: #b42318;
+	--color-hard: #b54708;
+	--color-good: #067647;
+	--color-easy: #175cd3;
+
+	--color-state-new: #175cd3;
+	--color-state-learning: #b54708;
+	--color-state-review: #067647;
+
+	--color-deck-indigo: #4f5bd5;
+	--color-deck-teal: #0e9384;
+	--color-deck-amber: #dc8a12;
+	--color-deck-rose: #e0446a;
+	--color-deck-violet: #7a5af8;
+	--color-deck-slate: #64748b;
+}
+
+@layer base {
+	html {
+		background: var(--color-paper);
+		color: var(--color-ink);
+		-webkit-text-size-adjust: 100%;
+	}
+	body {
+		@apply min-h-screen font-sans antialiased;
+	}
+	:focus-visible {
+		outline: 3px solid color-mix(in srgb, var(--color-brand) 55%, transparent);
+		outline-offset: 2px;
+	}
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+}
+
+@layer components {
+	.btn {
+		@apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+	}
+	.btn-primary {
+		@apply bg-brand text-white shadow-sm hover:bg-brand-hover;
+	}
+	.btn-secondary {
+		@apply border border-line-strong bg-surface text-ink hover:bg-[#faf9f6];
+	}
+	.btn-ghost {
+		@apply text-muted hover:bg-line/60 hover:text-ink;
+	}
+	.btn-danger {
+		@apply bg-again text-white hover:bg-[#912018];
+	}
+	.input {
+		@apply block w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-base text-ink shadow-xs placeholder:text-muted/70 focus:border-brand sm:text-sm;
+	}
+	.input[aria-invalid='true'] {
+		@apply border-again;
+	}
+	.label {
+		@apply mb-1 block text-sm font-medium text-ink;
+	}
+	.field-error {
+		@apply mt-1 text-sm text-again;
+	}
+	.panel {
+		@apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(29,36,51,0.04)];
+	}
+	.eyebrow {
+		@apply text-xs font-semibold tracking-wider text-muted uppercase;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
