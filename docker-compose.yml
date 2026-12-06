@@ -1,0 +1,60 @@
+# RecallDeck — full stack in one command:
+#   docker compose up --build
+# then open http://localhost:3000 and sign in as demo@recalldeck.app / recalldeck-demo
+#
+# Services
+#   db       PostgreSQL 16 with a named volume
+#   migrate  one-shot: applies migrations and seeds the demo accounts, then exits
+#   app      SvelteKit (adapter-node) serving both the web UI and the REST API at /api/v1
+#            (see docs/adr/0002-sveltekit-with-hono-api-in-one-process.md)
+
+name: recalldeck
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: recalldeck
+      POSTGRES_PASSWORD: recalldeck
+      POSTGRES_DB: recalldeck
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U recalldeck -d recalldeck']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      target: tools
+    environment:
+      DATABASE_URL: postgres://recalldeck:recalldeck@db:5432/recalldeck
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: postgres://recalldeck:recalldeck@db:5432/recalldeck
+      ORIGIN: http://localhost:3000
+      # Plain HTTP on localhost; set to true (or auto) behind HTTPS.
+      COOKIE_SECURE: 'false'
+      SESSION_TTL_DAYS: '30'
+    ports:
+      - '3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:

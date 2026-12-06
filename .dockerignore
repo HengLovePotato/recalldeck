@@ -1,0 +1,14 @@
+node_modules
+build
+.svelte-kit
+coverage
+test-results
+playwright-report
+.git
+.github
+.env
+.env.*
+!.env.example
+docs
+*.md
+!README.md
