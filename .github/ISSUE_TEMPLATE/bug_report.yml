@@ -1,0 +1,49 @@
+name: Bug report
+description: Something isn't working as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug. Please don't include passwords or real personal data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as demo@recalldeck.app
+        2. Open a deck and press Study now
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.1.0 / abc1234
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        [
+          Study session,
+          Decks & cards,
+          Import/export,
+          Stats,
+          Accounts,
+          REST API,
+          Docker / setup,
+          Other
+        ]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: shell
