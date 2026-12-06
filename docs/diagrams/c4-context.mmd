@@ -1,0 +1,17 @@
+flowchart TB
+    learner["<b>Learner</b><br/>[Person]<br/>Studies flashcards a few minutes a day<br/>on desktop or phone"]
+    dev["<b>Developer / script</b><br/>[Person]<br/>Automates imports or builds<br/>other clients"]
+    rd["<b>RecallDeck</b><br/>[Software System]<br/>Stores decks and cards, schedules reviews with<br/>an SM-2 style algorithm, tracks streaks and stats"]
+    sheets["<b>Spreadsheet / other flashcard app</b><br/>[External System]<br/>Source and destination of CSV files"]
+
+    learner -- "Signs in, studies, manages decks<br/>[HTTPS, browser]" --> rd
+    dev -- "Calls the REST API<br/>[HTTPS, JSON, bearer token]" --> rd
+    learner -. "Exports / imports CSV" .-> sheets
+    sheets -. "CSV front,back,tags" .-> rd
+
+    classDef person fill:#3546a8,stroke:#2a3890,color:#ffffff
+    classDef system fill:#4f5bd5,stroke:#2a3890,color:#ffffff
+    classDef external fill:#8a93a6,stroke:#5a6376,color:#ffffff
+    class learner,dev person
+    class rd system
+    class sheets external

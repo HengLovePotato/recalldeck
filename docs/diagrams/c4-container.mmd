@@ -1,0 +1,28 @@
+flowchart TB
+    learner["<b>Learner</b><br/>[Person]"]
+    dev["<b>API client</b><br/>[Person / script]"]
+
+    subgraph rd["RecallDeck [Software System]"]
+        direction TB
+        spa["<b>Web UI</b><br/>[Svelte 5 components, hydrated in the browser]<br/>Pages, forms with progressive enhancement,<br/>study session with keyboard shortcuts"]
+        app["<b>SvelteKit server</b><br/>[Node 22, adapter-node]<br/>SSR pages, form actions, session hook,<br/>mounts the REST API at /api/v1"]
+        api["<b>REST API</b><br/>[Hono + zod-openapi, same process]<br/>JSON endpoints, validation,<br/>OpenAPI 3.1 document"]
+        core["<b>Domain & services</b><br/>[TypeScript modules]<br/>Scheduler, queue, streaks, CSV,<br/>Drizzle queries in transactions"]
+        db[("<b>Database</b><br/>[PostgreSQL 16]<br/>users, sessions, decks,<br/>cards, review_logs")]
+    end
+
+    learner -- "HTTPS" --> spa
+    spa -- "page loads & form posts<br/>[HTTPS, cookie session]" --> app
+    spa -- "answers during study<br/>[fetch, JSON]" --> api
+    dev -- "JSON over HTTPS<br/>[bearer token]" --> api
+    app -- "forwards /api/v1/*" --> api
+    app -- "calls" --> core
+    api -- "calls" --> core
+    core -- "SQL [node-postgres pool]" --> db
+
+    classDef person fill:#3546a8,stroke:#2a3890,color:#ffffff
+    classDef container fill:#e9ecfb,stroke:#3546a8,color:#1d2433
+    classDef store fill:#ffffff,stroke:#067647,color:#1d2433
+    class learner,dev person
+    class spa,app,api,core container
+    class db store

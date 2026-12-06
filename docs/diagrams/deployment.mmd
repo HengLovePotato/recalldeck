@@ -1,0 +1,28 @@
+flowchart TB
+    user["Browser<br/>(desktop / phone)"]
+    subgraph host["Docker host — docker compose"]
+        direction TB
+        subgraph appc["container: app"]
+            node["node build<br/>SvelteKit + Hono API<br/>:3000 · non-root user<br/>HEALTHCHECK /api/v1/health"]
+        end
+        subgraph migc["container: migrate (one-shot)"]
+            mig["tsx scripts/migrate.ts<br/>tsx scripts/seed.ts"]
+        end
+        subgraph dbc["container: db"]
+            pg[("PostgreSQL 16<br/>:5432")]
+        end
+        vol[("volume: db-data")]
+    end
+    proxy["TLS reverse proxy<br/>(optional in production:<br/>Caddy / nginx / platform LB)"]
+
+    user -- "HTTPS" --> proxy
+    proxy -- "HTTP :3000<br/>ORIGIN=https://your.domain" --> node
+    user -. "local dev: http://localhost:3000" .-> node
+    node -- "DATABASE_URL" --> pg
+    mig -- "migrations + demo seed,<br/>then exits 0" --> pg
+    pg --- vol
+
+    classDef c fill:#e9ecfb,stroke:#3546a8,color:#1d2433
+    classDef s fill:#ffffff,stroke:#067647,color:#1d2433
+    class node,mig,proxy c
+    class pg,vol s

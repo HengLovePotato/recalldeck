@@ -1,0 +1,35 @@
+block-beta
+  columns 1
+  block:entry
+    columns 4
+    hooks["hooks.server.ts<br/>cookie → locals.user,<br/>route guard, headers"]
+    pages["+page.server.ts<br/>load functions,<br/>form actions"]
+    routes["api/routes/*<br/>Hono + zod-openapi<br/>REST handlers"]
+    valid["validation.ts<br/>zod schemas<br/>(shared with UI)"]
+  end
+  down1<["calls with userId + raw input"]>(down)
+  block:services
+    columns 5
+    auth["auth.service<br/>accounts, sessions,<br/>rate limit"]
+    deck["deck.service<br/>CRUD, ownership,<br/>today's counts"]
+    card["card.service<br/>CRUD, search,<br/>CSV import/export"]
+    study["study.service<br/>study state, review<br/>(row lock)"]
+    stats["stats.service<br/>daily, retention,<br/>forecast, maturity"]
+  end
+  down2<["pure function calls · SQL via Drizzle"]>(down)
+  block:bottom
+    columns 6
+    sched["scheduler.ts<br/>SM-2 + steps"]
+    queue["queue.ts<br/>priority, limits"]
+    streak["streak.ts"]
+    time["time.ts<br/>IANA days"]
+    csv["csv.ts"]
+    db[("PostgreSQL<br/>Drizzle + pg pool")]
+  end
+
+  classDef box fill:#e9ecfb,stroke:#3546a8,color:#1d2433
+  classDef pure fill:#fdf1dc,stroke:#d97a06,color:#1d2433
+  classDef store fill:#ffffff,stroke:#067647,color:#1d2433
+  class hooks,pages,routes,valid,auth,deck,card,study,stats box
+  class sched,queue,streak,time,csv pure
+  class db store

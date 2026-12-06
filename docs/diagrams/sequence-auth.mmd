@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor L as Learner
+    participant B as Browser
+    participant K as SvelteKit (form action)
+    participant A as auth.service
+    participant DB as PostgreSQL
+
+    L->>B: Enter email + password, submit
+    B->>K: POST /login (form, same-origin)
+    K->>A: login(values, ip, user-agent)
+    A->>A: zod validation, rate limit (IP + email)
+    A->>DB: SELECT user WHERE email = lower(email)
+    A->>A: scrypt verify (dummy hash if no user)
+    alt wrong email or password
+        A-->>K: UnauthorizedError
+        K-->>B: 401 + form error (no redirect)
+    else success
+        A->>A: token = 32 random bytes
+        A->>DB: INSERT session(id = sha256(token), expires_at)
+        A-->>K: user, token, expiresAt
+        K-->>B: 303 → /dashboard, Set-Cookie rd_session (HttpOnly, SameSite=Lax)
+    end
+    Note over B,K: Every later request
+    B->>K: GET /dashboard (cookie)
+    K->>A: validateSession(token) in hooks.server.ts
+    A->>DB: SELECT session ⨝ user WHERE id = sha256(token) AND not expired
+    A->>DB: extend expires_at if less than half the TTL is left
+    A-->>K: locals.user
+    K-->>B: rendered page

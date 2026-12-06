@@ -1,0 +1,36 @@
+flowchart LR
+    learner["Learner<br/>(external entity)"]
+
+    p1(("1.0<br/>Authenticate"))
+    p2(("2.0<br/>Manage decks<br/>& cards"))
+    p3(("3.0<br/>Build study<br/>queue"))
+    p4(("4.0<br/>Schedule<br/>answer"))
+    p5(("5.0<br/>Compute<br/>statistics"))
+
+    d1[("D1 users / sessions")]
+    d2[("D2 decks")]
+    d3[("D3 cards")]
+    d4[("D4 review_logs")]
+
+    learner <-- "credentials ⇄ session cookie" --> p1
+    learner <-- "edits, CSV ⇄ lists, CSV export" --> p2
+    learner <-- "open deck ⇄ next card + labels" --> p3
+    learner <-- "rating, duration ⇄ next state" --> p4
+    learner <-- "range ⇄ streak, retention, forecast" --> p5
+
+    p1 <-- "user, hashed token" --> d1
+    p2 <-- "deck rows" --> d2
+    p2 <-- "cards" --> d3
+    p3 <-- "daily limits" --> d2
+    p3 <-- "due & new cards" --> d3
+    p3 <-- "today's answers" --> d4
+    p4 <-- "locked schedule ⇄ new schedule" --> d3
+    p4 <-- "log entry" --> d4
+    p5 <-- "answers by local day" --> d4
+
+    classDef ext fill:#f6f4ef,stroke:#5a6376,color:#1d2433
+    classDef proc fill:#e9ecfb,stroke:#3546a8,color:#1d2433
+    classDef store fill:#ffffff,stroke:#067647,color:#1d2433
+    class learner ext
+    class p1,p2,p3,p4,p5 proc
+    class d1,d2,d3,d4 store

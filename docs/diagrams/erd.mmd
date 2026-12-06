@@ -1,0 +1,67 @@
+erDiagram
+    users ||--o{ sessions : "signs in with"
+    users ||--o{ decks : owns
+    decks ||--o{ cards : contains
+    cards ||--o{ review_logs : "is reviewed in"
+    decks ||--o{ review_logs : "scopes (denormalised)"
+    users ||--o{ review_logs : "answers (denormalised)"
+
+    users {
+        uuid id PK
+        text email UK "lower-case"
+        text display_name
+        text password_hash "scrypt"
+        text timezone "IANA, default UTC"
+        int daily_goal "1-1000"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    sessions {
+        text id PK "sha256(token)"
+        uuid user_id FK
+        timestamptz expires_at
+        text user_agent
+        timestamptz created_at
+    }
+    decks {
+        uuid id PK
+        uuid user_id FK
+        text name "unique per user"
+        text description
+        text color
+        int new_per_day "0-500"
+        int reviews_per_day "0-5000"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    cards {
+        uuid id PK
+        uuid deck_id FK
+        text front
+        text back
+        text_array tags
+        card_state state "new|learning|review|relearning"
+        bool suspended
+        timestamptz due_at
+        int interval_days
+        int ease_factor "permille, >= 1300"
+        int step_index
+        int reps
+        int lapses
+        timestamptz last_reviewed_at
+    }
+    review_logs {
+        uuid id PK
+        uuid card_id FK
+        uuid deck_id FK
+        uuid user_id FK
+        smallint rating "1-4"
+        card_state state_before
+        card_state state_after
+        int interval_before
+        int interval_after
+        int ease_before
+        int ease_after
+        int duration_ms
+        timestamptz reviewed_at
+    }

@@ -1,0 +1,13 @@
+flowchart LR
+    learner["Learner<br/>(external entity)"]
+    client["API client / script<br/>(external entity)"]
+    system(("0<br/>RecallDeck"))
+    learner -- "credentials, decks, cards,<br/>CSV files, answers" --> system
+    system -- "due cards, interval previews,<br/>streaks & statistics, CSV export" --> learner
+    client -- "bearer token, JSON requests" --> system
+    system -- "JSON resources, OpenAPI document" --> client
+
+    classDef ext fill:#f6f4ef,stroke:#5a6376,color:#1d2433
+    classDef proc fill:#e9ecfb,stroke:#3546a8,color:#1d2433
+    class learner,client ext
+    class system proc

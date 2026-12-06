@@ -1,0 +1,11 @@
+stateDiagram-v2
+    direction LR
+    [*] --> New: created
+    New --> Learning: Again, Hard, Good
+    New --> Review: Easy · 4d
+    Learning --> Learning: next / repeat step
+    Learning --> Review: graduate · 1d
+    Review --> Review: Hard, Good, Easy · gap grows
+    Review --> Relearning: Again · lapse
+    Relearning --> Relearning: Again, Hard · 10m
+    Relearning --> Review: Good, Easy

@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor L as Learner
+    participant UI as Study page (browser)
+    participant API as REST API (Hono)
+    participant S as study.service
+    participant Q as queue.ts / scheduler.ts
+    participant DB as PostgreSQL
+
+    UI->>API: GET /api/v1/decks/{id}/study
+    API->>S: getStudyState(user, deck, now)
+    S->>DB: deck, today's answers, due learning/review cards, oldest new cards
+    S->>Q: buildQueue(candidates, limits, now, endOfDay)
+    Q-->>S: next card + counts
+    S->>Q: previewIntervals(next card)
+    S-->>UI: card, counts, interval labels per answer (10m · 8d · 16d · 21d)
+    L->>UI: Space (reveal), then 3 (Good)
+    UI->>API: POST /api/v1/cards/{cardId}/review with rating 3 and durationMs
+    API->>S: reviewCard(user, card, input, now)
+    S->>DB: BEGIN, then SELECT card ⨝ deck WHERE owner FOR UPDATE
+    S->>Q: schedule(card, 3, now)
+    Q-->>S: state, due_at, interval, ease
+    S->>DB: UPDATE cards, INSERT review_logs, COMMIT
+    API->>S: getStudyState(user, deck)
+    API-->>UI: card, log and the next study state
+    UI-->>L: next card (or "All done for today")
