@@ -40,7 +40,7 @@ export function shortDay(key: string): string {
 /** "7 Dec" label for a YYYY-MM-DD key. */
 export function dayMonth(key: string): string {
 	const [y, m, d] = key.split('-').map(Number);
-	return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en', {
+	return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
 		day: 'numeric',
 		month: 'short',
 		timeZone: 'UTC'
