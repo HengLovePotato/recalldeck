@@ -32,6 +32,7 @@ export default defineConfig({
 			ORIGIN: `http://localhost:${PORT}`,
 			NODE_ENV: 'production',
 			COOKIE_SECURE: 'false',
+			BODY_SIZE_LIMIT: '3M',
 			DATABASE_URL:
 				process.env.DATABASE_URL ?? 'postgres://recalldeck:recalldeck@localhost:5432/recalldeck'
 		}

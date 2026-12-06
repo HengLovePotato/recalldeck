@@ -48,6 +48,8 @@ services:
       # Plain HTTP on localhost; set to true (or auto) behind HTTPS.
       COOKIE_SECURE: 'false'
       SESSION_TTL_DAYS: '30'
+      # Allow CSV uploads up to the 2 MB import limit (adapter-node default is 512K).
+      BODY_SIZE_LIMIT: 3M
     ports:
       - '3000:3000'
     depends_on:

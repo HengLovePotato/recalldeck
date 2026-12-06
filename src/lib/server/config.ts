@@ -21,8 +21,7 @@ const schema = z.object({
 		.enum(['true', 'false', 'auto'])
 		.default('auto')
 		.transform((v) => (v === 'auto' ? process.env.NODE_ENV === 'production' : v === 'true')),
-	AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
-	LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info')
+	AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10)
 });
 
 export type AppConfig = z.infer<typeof schema>;
