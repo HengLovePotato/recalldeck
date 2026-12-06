@@ -4,7 +4,12 @@ import type { Context } from 'hono';
 import { config } from '../../config';
 import { SESSION_COOKIE } from '../../auth/tokens';
 import * as auth from '../../services/auth.service';
-import { changePasswordSchema, loginSchema, signupSchema, updateProfileSchema } from '../../../validation';
+import {
+	changePasswordSchema,
+	loginSchema,
+	signupSchema,
+	updateProfileSchema
+} from '../../../validation';
 import { authed, createRouter, errorResponses, json, type ApiEnv } from '../context';
 import { userDto } from '../dto';
 import { ErrorSchema, SessionSchema, UserSchema } from '../schemas';
@@ -38,7 +43,9 @@ router.openapi(
 		path: '/auth/signup',
 		tags: ['Auth'],
 		summary: 'Create an account and start a session',
-		request: { body: { required: true, content: { 'application/json': { schema: signupSchema } } } },
+		request: {
+			body: { required: true, content: { 'application/json': { schema: signupSchema } } }
+		},
 		responses: {
 			201: json(SessionSchema, 'Account created'),
 			400: errorResponses[400],
@@ -111,8 +118,14 @@ router.openapi(
 			path: '/auth/me',
 			tags: ['Auth'],
 			summary: 'Update name, time zone or daily goal',
-			request: { body: { required: true, content: { 'application/json': { schema: updateProfileSchema } } } },
-			responses: { 200: json(UserSchema, 'Updated user'), 400: errorResponses[400], 401: errorResponses[401] }
+			request: {
+				body: { required: true, content: { 'application/json': { schema: updateProfileSchema } } }
+			},
+			responses: {
+				200: json(UserSchema, 'Updated user'),
+				400: errorResponses[400],
+				401: errorResponses[401]
+			}
 		})
 	),
 	async (c) => c.json(userDto(await auth.updateProfile(c.get('user').id, c.req.valid('json'))), 200)
@@ -125,7 +138,9 @@ router.openapi(
 			path: '/auth/password',
 			tags: ['Auth'],
 			summary: 'Change password (signs out all other sessions)',
-			request: { body: { required: true, content: { 'application/json': { schema: changePasswordSchema } } } },
+			request: {
+				body: { required: true, content: { 'application/json': { schema: changePasswordSchema } } }
+			},
 			responses: {
 				204: { description: 'Password changed' },
 				400: errorResponses[400],

@@ -3,7 +3,12 @@ import { getDb, type Executor } from '../db';
 import { cards, decks, reviewLogs, type Card } from '../db/schema';
 import { parseCardCsv, toCsv } from '../domain/csv';
 import { NotFoundError } from '../errors';
-import { cardInputSchema, cardListQuerySchema, cardUpdateSchema, importSchema } from '../../validation';
+import {
+	cardInputSchema,
+	cardListQuerySchema,
+	cardUpdateSchema,
+	importSchema
+} from '../../validation';
 import { getOwnedDeck, isUuid } from './deck.service';
 import { parseOrThrow } from './validate';
 
@@ -59,8 +64,17 @@ export async function listCards(
 	const where = and(...filters);
 	const db = getDb();
 	const [items, [{ total }]] = await Promise.all([
-		db.select().from(cards).where(where).orderBy(desc(cards.createdAt), asc(cards.id)).limit(q.limit).offset(q.offset),
-		db.select({ total: sql<number>`count(*)::int` }).from(cards).where(where)
+		db
+			.select()
+			.from(cards)
+			.where(where)
+			.orderBy(desc(cards.createdAt), asc(cards.id))
+			.limit(q.limit)
+			.offset(q.offset),
+		db
+			.select({ total: sql<number>`count(*)::int` })
+			.from(cards)
+			.where(where)
 	]);
 	return { items, total, limit: q.limit, offset: q.offset };
 }
@@ -119,7 +133,11 @@ export interface ImportResult {
 }
 
 /** Import cards from CSV (front, back, tags). Cards whose front already exists in the deck are skipped. */
-export async function importCards(userId: string, deckId: string, input: unknown): Promise<ImportResult> {
+export async function importCards(
+	userId: string,
+	deckId: string,
+	input: unknown
+): Promise<ImportResult> {
 	const { csv } = parseOrThrow(importSchema, input);
 	const deck = await getOwnedDeck(userId, deckId);
 	const parsed = parseCardCsv(csv);
@@ -150,18 +168,32 @@ export async function importCards(userId: string, deckId: string, input: unknown
 			}))
 		);
 	}
-	return { imported: fresh.length, duplicates: parsed.cards.length - fresh.length, errors: parsed.errors };
+	return {
+		imported: fresh.length,
+		duplicates: parsed.cards.length - fresh.length,
+		errors: parsed.errors
+	};
 }
 
-export async function exportCards(userId: string, deckId: string): Promise<{ filename: string; csv: string }> {
+export async function exportCards(
+	userId: string,
+	deckId: string
+): Promise<{ filename: string; csv: string }> {
 	const deck = await getOwnedDeck(userId, deckId);
 	const rows = await getDb()
 		.select({ front: cards.front, back: cards.back, tags: cards.tags })
 		.from(cards)
 		.where(eq(cards.deckId, deck.id))
 		.orderBy(asc(cards.createdAt));
-	const csv = toCsv([['front', 'back', 'tags'], ...rows.map((r) => [r.front, r.back, r.tags.join(' ')])]);
-	const slug = deck.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'deck';
+	const csv = toCsv([
+		['front', 'back', 'tags'],
+		...rows.map((r) => [r.front, r.back, r.tags.join(' ')])
+	]);
+	const slug =
+		deck.name
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-|-$/g, '') || 'deck';
 	return { filename: `${slug}.csv`, csv };
 }
 

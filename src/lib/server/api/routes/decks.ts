@@ -1,10 +1,24 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import * as decks from '../../services/deck.service';
 import * as cardsSvc from '../../services/card.service';
-import { cardInputSchema, cardListQuerySchema, deckInputSchema, deckUpdateSchema, importSchema } from '../../../validation';
+import {
+	cardInputSchema,
+	cardListQuerySchema,
+	deckInputSchema,
+	deckUpdateSchema,
+	importSchema
+} from '../../../validation';
 import { authed, createRouter, errorResponses, json } from '../context';
 import { cardDto, deckDto, deckWithCountsDto } from '../dto';
-import { CardPageSchema, CardSchema, DeckSchema, DeckWithCountsSchema, ErrorSchema, IdParam, ImportResultSchema } from '../schemas';
+import {
+	CardPageSchema,
+	CardSchema,
+	DeckSchema,
+	DeckWithCountsSchema,
+	ErrorSchema,
+	IdParam,
+	ImportResultSchema
+} from '../schemas';
 
 const router = createRouter();
 const deckParam = IdParam('deckId');
@@ -29,7 +43,9 @@ router.openapi(
 			path: '/decks',
 			tags: ['Decks'],
 			summary: 'Create a deck',
-			request: { body: { required: true, content: { 'application/json': { schema: deckInputSchema } } } },
+			request: {
+				body: { required: true, content: { 'application/json': { schema: deckInputSchema } } }
+			},
 			responses: {
 				201: json(DeckSchema, 'Created deck'),
 				400: errorResponses[400],
@@ -49,10 +65,18 @@ router.openapi(
 			tags: ['Decks'],
 			summary: 'Get a deck with counts',
 			request: { params: deckParam },
-			responses: { 200: json(DeckWithCountsSchema, 'Deck'), 401: errorResponses[401], 404: errorResponses[404] }
+			responses: {
+				200: json(DeckWithCountsSchema, 'Deck'),
+				401: errorResponses[401],
+				404: errorResponses[404]
+			}
 		})
 	),
-	async (c) => c.json(deckWithCountsDto(await decks.getDeck(c.get('user').id, c.req.valid('param').deckId)), 200)
+	async (c) =>
+		c.json(
+			deckWithCountsDto(await decks.getDeck(c.get('user').id, c.req.valid('param').deckId)),
+			200
+		)
 );
 
 router.openapi(
@@ -76,7 +100,12 @@ router.openapi(
 		})
 	),
 	async (c) =>
-		c.json(deckDto(await decks.updateDeck(c.get('user').id, c.req.valid('param').deckId, c.req.valid('json'))), 200)
+		c.json(
+			deckDto(
+				await decks.updateDeck(c.get('user').id, c.req.valid('param').deckId, c.req.valid('json'))
+			),
+			200
+		)
 );
 
 router.openapi(
@@ -87,7 +116,11 @@ router.openapi(
 			tags: ['Decks'],
 			summary: 'Delete a deck and all its cards and history',
 			request: { params: deckParam },
-			responses: { 204: { description: 'Deleted' }, 401: errorResponses[401], 404: errorResponses[404] }
+			responses: {
+				204: { description: 'Deleted' },
+				401: errorResponses[401],
+				404: errorResponses[404]
+			}
 		})
 	),
 	async (c) => {
@@ -104,11 +137,19 @@ router.openapi(
 			tags: ['Cards'],
 			summary: 'List and search cards in a deck',
 			request: { params: deckParam, query: cardListQuerySchema },
-			responses: { 200: json(CardPageSchema, 'A page of cards'), 401: errorResponses[401], 404: errorResponses[404] }
+			responses: {
+				200: json(CardPageSchema, 'A page of cards'),
+				401: errorResponses[401],
+				404: errorResponses[404]
+			}
 		})
 	),
 	async (c) => {
-		const page = await cardsSvc.listCards(c.get('user').id, c.req.valid('param').deckId, c.req.valid('query'));
+		const page = await cardsSvc.listCards(
+			c.get('user').id,
+			c.req.valid('param').deckId,
+			c.req.valid('query')
+		);
 		return c.json({ ...page, items: page.items.map(cardDto) }, 200);
 	}
 );
@@ -133,7 +174,16 @@ router.openapi(
 		})
 	),
 	async (c) =>
-		c.json(cardDto(await cardsSvc.createCard(c.get('user').id, c.req.valid('param').deckId, c.req.valid('json'))), 201)
+		c.json(
+			cardDto(
+				await cardsSvc.createCard(
+					c.get('user').id,
+					c.req.valid('param').deckId,
+					c.req.valid('json')
+				)
+			),
+			201
+		)
 );
 
 router.openapi(
@@ -144,7 +194,11 @@ router.openapi(
 			tags: ['Cards'],
 			summary: 'Distinct tags used in a deck',
 			request: { params: deckParam },
-			responses: { 200: json(z.array(z.string()), 'Tags'), 401: errorResponses[401], 404: errorResponses[404] }
+			responses: {
+				200: json(z.array(z.string()), 'Tags'),
+				401: errorResponses[401],
+				404: errorResponses[404]
+			}
 		})
 	),
 	async (c) => c.json(await cardsSvc.listTags(c.get('user').id, c.req.valid('param').deckId), 200)
@@ -171,7 +225,15 @@ router.openapi(
 			}
 		})
 	),
-	async (c) => c.json(await cardsSvc.importCards(c.get('user').id, c.req.valid('param').deckId, c.req.valid('json')), 200)
+	async (c) =>
+		c.json(
+			await cardsSvc.importCards(
+				c.get('user').id,
+				c.req.valid('param').deckId,
+				c.req.valid('json')
+			),
+			200
+		)
 );
 
 router.openapi(
@@ -190,7 +252,10 @@ router.openapi(
 		})
 	),
 	async (c) => {
-		const { filename, csv } = await cardsSvc.exportCards(c.get('user').id, c.req.valid('param').deckId);
+		const { filename, csv } = await cardsSvc.exportCards(
+			c.get('user').id,
+			c.req.valid('param').deckId
+		);
 		return c.body(csv, 200, {
 			'content-type': 'text/csv; charset=utf-8',
 			'content-disposition': `attachment; filename="${filename}"`

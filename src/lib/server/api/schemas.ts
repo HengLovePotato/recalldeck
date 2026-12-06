@@ -6,7 +6,9 @@ import { z } from '@hono/zod-openapi';
 import { CARD_STATE_VALUES, DECK_COLORS } from '../../validation';
 
 const isoDate = z.string().openapi({ format: 'date-time', example: '2026-12-07T09:00:00.000Z' });
-const uuid = z.string().openapi({ format: 'uuid', example: '6f1c2a9e-4b7d-4c1e-9a55-0d8b1f3c2e11' });
+const uuid = z
+	.string()
+	.openapi({ format: 'uuid', example: '6f1c2a9e-4b7d-4c1e-9a55-0d8b1f3c2e11' });
 
 export const ErrorSchema = z
 	.object({
@@ -139,7 +141,10 @@ export const StudyStateSchema = z
 				state: z.enum(CARD_STATE_VALUES),
 				intervals: z
 					.object({ '1': z.string(), '2': z.string(), '3': z.string(), '4': z.string() })
-					.openapi({ description: 'Next interval label per rating', example: { '1': '1m', '2': '6m', '3': '10m', '4': '4d' } })
+					.openapi({
+						description: 'Next interval label per rating',
+						example: { '1': '1m', '2': '6m', '3': '10m', '4': '4d' }
+					})
 			})
 			.nullable(),
 		nextLearningDueAt: isoDate.nullable(),
@@ -201,7 +206,11 @@ export const StatsSchema = z
 	.openapi('Stats');
 
 export const HealthSchema = z
-	.object({ status: z.enum(['ok', 'degraded']), database: z.enum(['up', 'down']), version: z.string() })
+	.object({
+		status: z.enum(['ok', 'degraded']),
+		database: z.enum(['up', 'down']),
+		version: z.string()
+	})
 	.openapi('Health');
 
 export const IdParam = <N extends string>(name: N) =>

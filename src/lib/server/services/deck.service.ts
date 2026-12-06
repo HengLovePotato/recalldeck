@@ -22,7 +22,11 @@ export interface DeckCounts {
 export type DeckWithCounts = Deck & { counts: DeckCounts };
 
 /** Load a deck the user owns. Decks of other users are reported as not found (no existence leak). */
-export async function getOwnedDeck(userId: string, deckId: string, db: Executor = getDb()): Promise<Deck> {
+export async function getOwnedDeck(
+	userId: string,
+	deckId: string,
+	db: Executor = getDb()
+): Promise<Deck> {
 	if (!isUuid(deckId)) throw new NotFoundError('Deck');
 	const deck = await db.query.decks.findFirst({
 		where: and(eq(decks.id, deckId), eq(decks.userId, userId))
@@ -32,7 +36,10 @@ export async function getOwnedDeck(userId: string, deckId: string, db: Executor 
 }
 
 async function userTimezone(userId: string, db: Executor): Promise<string> {
-	const row = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { timezone: true } });
+	const row = await db.query.users.findFirst({
+		where: eq(users.id, userId),
+		columns: { timezone: true }
+	});
 	return row?.timezone ?? 'UTC';
 }
 
@@ -106,7 +113,11 @@ export async function todayDoneByDeck(
 	return new Map(rows.map((r) => [r.deckId, { newDone: r.newDone, reviewsDone: r.reviewsDone }]));
 }
 
-export async function getDeck(userId: string, deckId: string, now = new Date()): Promise<DeckWithCounts> {
+export async function getDeck(
+	userId: string,
+	deckId: string,
+	now = new Date()
+): Promise<DeckWithCounts> {
 	const deck = await getOwnedDeck(userId, deckId);
 	const all = await listDecks(userId, now);
 	const found = all.find((d) => d.id === deck.id);
@@ -123,7 +134,8 @@ export async function createDeck(userId: string, input: unknown): Promise<Deck> 
 			.returning();
 		return deck;
 	} catch (err) {
-		if (isUniqueViolation(err)) throw new ConflictError(`You already have a deck named “${data.name}”`);
+		if (isUniqueViolation(err))
+			throw new ConflictError(`You already have a deck named “${data.name}”`);
 		throw err;
 	}
 }
@@ -133,10 +145,15 @@ export async function updateDeck(userId: string, deckId: string, input: unknown)
 	const deck = await getOwnedDeck(userId, deckId);
 	if (Object.keys(data).length === 0) return deck;
 	try {
-		const [updated] = await getDb().update(decks).set(data).where(eq(decks.id, deck.id)).returning();
+		const [updated] = await getDb()
+			.update(decks)
+			.set(data)
+			.where(eq(decks.id, deck.id))
+			.returning();
 		return updated;
 	} catch (err) {
-		if (isUniqueViolation(err)) throw new ConflictError(`You already have a deck named “${data.name}”`);
+		if (isUniqueViolation(err))
+			throw new ConflictError(`You already have a deck named “${data.name}”`);
 		throw err;
 	}
 }

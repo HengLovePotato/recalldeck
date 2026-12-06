@@ -24,10 +24,18 @@ describe('study queue over the API', () => {
 		const deck = await createDeck(token);
 		const card = await createCard(token, deck.id);
 
-		const good = await call('POST', `/cards/${card.id}/review`, { token, body: { rating: 3, durationMs: 4200 } });
+		const good = await call('POST', `/cards/${card.id}/review`, {
+			token,
+			body: { rating: 3, durationMs: 4200 }
+		});
 		expect(good.status).toBe(200);
 		expect(good.body.card).toMatchObject({ state: 'learning', reps: 1 });
-		expect(good.body.log).toMatchObject({ rating: 3, stateBefore: 'new', stateAfter: 'learning', durationMs: 4200 });
+		expect(good.body.log).toMatchObject({
+			rating: 3,
+			stateBefore: 'new',
+			stateAfter: 'learning',
+			durationMs: 4200
+		});
 		expect(good.body.study.counts).toEqual({ new: 0, learning: 1, review: 0 });
 		expect(good.body.study.reviewedToday).toBe(1);
 
@@ -43,7 +51,9 @@ describe('study queue over the API', () => {
 		const { token } = await signup();
 		const deck = await createDeck(token);
 		const card = await createCard(token, deck.id);
-		expect((await call('POST', `/cards/${card.id}/review`, { token, body: { rating: 5 } })).status).toBe(400);
+		expect(
+			(await call('POST', `/cards/${card.id}/review`, { token, body: { rating: 5 } })).status
+		).toBe(400);
 		expect((await call('POST', `/cards/${card.id}/review`, { token, body: {} })).status).toBe(400);
 		await call('PATCH', `/cards/${card.id}`, { token, body: { suspended: true } });
 		const res = await call('POST', `/cards/${card.id}/review`, { token, body: { rating: 3 } });
@@ -108,7 +118,13 @@ describe('scheduling over several days (service level, injected clock)', () => {
 		const fixed = () => 0.5;
 
 		// 2026-12-01 20:00 UTC is already 2026-12-02 in Kuala Lumpur (UTC+8).
-		await reviewCard(user.id, c1.id, { rating: 4, durationMs: 60_000 }, new Date('2026-12-01T20:00:00Z'), fixed);
+		await reviewCard(
+			user.id,
+			c1.id,
+			{ rating: 4, durationMs: 60_000 },
+			new Date('2026-12-01T20:00:00Z'),
+			fixed
+		);
 		await reviewCard(user.id, c2.id, { rating: 4 }, new Date('2026-12-03T02:00:00Z'), fixed);
 		await reviewCard(user.id, c1.id, { rating: 1 }, new Date('2026-12-06T02:00:00Z'), fixed);
 		await reviewCard(user.id, c1.id, { rating: 3 }, new Date('2026-12-06T02:15:00Z'), fixed);

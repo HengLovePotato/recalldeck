@@ -9,8 +9,12 @@ const DEFAULTS = { N: 16384, r: 8, p: 1 };
 
 function derive(password: string, salt: Buffer, opts: ScryptOptions): Promise<Buffer> {
 	return new Promise((resolve, reject) => {
-		scrypt(password.normalize('NFKC'), salt, KEY_LENGTH, { ...opts, maxmem: 64 * 1024 * 1024 }, (err, key) =>
-			err ? reject(err) : resolve(key)
+		scrypt(
+			password.normalize('NFKC'),
+			salt,
+			KEY_LENGTH,
+			{ ...opts, maxmem: 64 * 1024 * 1024 },
+			(err, key) => (err ? reject(err) : resolve(key))
 		);
 	});
 }
@@ -18,7 +22,14 @@ function derive(password: string, salt: Buffer, opts: ScryptOptions): Promise<Bu
 export async function hashPassword(password: string): Promise<string> {
 	const salt = randomBytes(16);
 	const key = await derive(password, salt, DEFAULTS);
-	return ['scrypt', DEFAULTS.N, DEFAULTS.r, DEFAULTS.p, salt.toString('base64url'), key.toString('base64url')].join('$');
+	return [
+		'scrypt',
+		DEFAULTS.N,
+		DEFAULTS.r,
+		DEFAULTS.p,
+		salt.toString('base64url'),
+		key.toString('base64url')
+	].join('$');
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {

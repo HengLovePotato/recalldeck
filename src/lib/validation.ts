@@ -58,7 +58,11 @@ export const updateProfileSchema = z
 	.object({
 		displayName: trimmed(1, 60, 'Name'),
 		timezone: timezoneSchema,
-		dailyGoal: z.coerce.number().int().min(1, 'Goal must be at least 1').max(1000, 'Goal must be at most 1000')
+		dailyGoal: z.coerce
+			.number()
+			.int()
+			.min(1, 'Goal must be at least 1')
+			.max(1000, 'Goal must be at most 1000')
 	})
 	.partial();
 
@@ -76,7 +80,12 @@ const limit = (max: number, label: string) =>
 
 export const deckInputSchema = z.object({
 	name: trimmed(1, 80, 'Deck name'),
-	description: z.string().trim().max(500, 'Description must be at most 500 characters').optional().default(''),
+	description: z
+		.string()
+		.trim()
+		.max(500, 'Description must be at most 500 characters')
+		.optional()
+		.default(''),
 	color: z.enum(DECK_COLORS).optional().default('indigo'),
 	newPerDay: limit(500, 'New cards per day').optional().default(20),
 	reviewsPerDay: limit(5000, 'Reviews per day').optional().default(200)

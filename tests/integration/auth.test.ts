@@ -6,10 +6,20 @@ useCleanDatabase();
 describe('POST /auth/signup', () => {
 	it('creates an account, returns a token and sets an httpOnly session cookie', async () => {
 		const res = await call('POST', '/auth/signup', {
-			body: { email: '  Maya@Example.COM ', password: 'long enough pw', displayName: 'Maya', timezone: 'Asia/Kuala_Lumpur' }
+			body: {
+				email: '  Maya@Example.COM ',
+				password: 'long enough pw',
+				displayName: 'Maya',
+				timezone: 'Asia/Kuala_Lumpur'
+			}
 		});
 		expect(res.status).toBe(201);
-		expect(res.body.user).toMatchObject({ email: 'maya@example.com', displayName: 'Maya', timezone: 'Asia/Kuala_Lumpur', dailyGoal: 50 });
+		expect(res.body.user).toMatchObject({
+			email: 'maya@example.com',
+			displayName: 'Maya',
+			timezone: 'Asia/Kuala_Lumpur',
+			dailyGoal: 50
+		});
 		expect(res.body.user).not.toHaveProperty('passwordHash');
 		expect(res.body.token).toMatch(/^[A-Za-z0-9_-]{40,}$/);
 		const cookie = res.headers.get('set-cookie') ?? '';
@@ -38,7 +48,10 @@ describe('POST /auth/signup', () => {
 	});
 
 	it('rejects malformed JSON (400) and non-JSON bodies (415)', async () => {
-		const bad = await call('POST', '/auth/signup', { raw: '{oops', headers: { 'content-type': 'application/json' } });
+		const bad = await call('POST', '/auth/signup', {
+			raw: '{oops',
+			headers: { 'content-type': 'application/json' }
+		});
 		expect(bad.status).toBe(400);
 		const form = await call('POST', '/auth/signup', {
 			raw: 'email=a@b.co',
@@ -51,7 +64,9 @@ describe('POST /auth/signup', () => {
 describe('POST /auth/login', () => {
 	it('signs in with the right password', async () => {
 		const u = await signup();
-		const res = await call('POST', '/auth/login', { body: { email: u.email, password: u.password } });
+		const res = await call('POST', '/auth/login', {
+			body: { email: u.email, password: u.password }
+		});
 		expect(res.status).toBe(200);
 		expect(res.body.user.id).toBe(u.user.id);
 		expect(res.body.token).not.toBe(u.token);
@@ -59,8 +74,12 @@ describe('POST /auth/login', () => {
 
 	it('returns the same 401 for a wrong password and an unknown email', async () => {
 		const u = await signup();
-		const wrong = await call('POST', '/auth/login', { body: { email: u.email, password: 'nope nope nope' } });
-		const unknown = await call('POST', '/auth/login', { body: { email: 'ghost@example.com', password: 'nope nope nope' } });
+		const wrong = await call('POST', '/auth/login', {
+			body: { email: u.email, password: 'nope nope nope' }
+		});
+		const unknown = await call('POST', '/auth/login', {
+			body: { email: 'ghost@example.com', password: 'nope nope nope' }
+		});
 		expect(wrong.status).toBe(401);
 		expect(unknown.status).toBe(401);
 		expect(wrong.body.error.message).toBe(unknown.body.error.message);
@@ -111,14 +130,23 @@ describe('profile and password', () => {
 			body: { displayName: 'Renamed', timezone: 'Europe/Berlin', dailyGoal: 80 }
 		});
 		expect(ok.status).toBe(200);
-		expect(ok.body).toMatchObject({ displayName: 'Renamed', timezone: 'Europe/Berlin', dailyGoal: 80 });
-		const bad = await call('PATCH', '/auth/me', { token: u.token, body: { timezone: 'Mars/Base', dailyGoal: 0 } });
+		expect(ok.body).toMatchObject({
+			displayName: 'Renamed',
+			timezone: 'Europe/Berlin',
+			dailyGoal: 80
+		});
+		const bad = await call('PATCH', '/auth/me', {
+			token: u.token,
+			body: { timezone: 'Mars/Base', dailyGoal: 0 }
+		});
 		expect(bad.status).toBe(400);
 	});
 
 	it('changes the password and revokes other sessions but keeps the current one', async () => {
 		const u = await signup();
-		const other = await call('POST', '/auth/login', { body: { email: u.email, password: u.password } });
+		const other = await call('POST', '/auth/login', {
+			body: { email: u.email, password: u.password }
+		});
 
 		const wrong = await call('POST', '/auth/password', {
 			token: u.token,
@@ -135,7 +163,9 @@ describe('profile and password', () => {
 		expect((await call('GET', '/auth/me', { token: u.token })).status).toBe(200);
 		expect((await call('GET', '/auth/me', { token: other.body.token })).status).toBe(401);
 
-		const login = await call('POST', '/auth/login', { body: { email: u.email, password: 'a brand new password' } });
+		const login = await call('POST', '/auth/login', {
+			body: { email: u.email, password: 'a brand new password' }
+		});
 		expect(login.status).toBe(200);
 	});
 });

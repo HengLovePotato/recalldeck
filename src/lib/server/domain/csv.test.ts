@@ -17,7 +17,7 @@ describe('parseCsv', () => {
 	});
 
 	it('strips a UTF-8 BOM', () => {
-		expect(parseCsv('﻿front,back')).toEqual([['front', 'back']]);
+		expect(parseCsv('\uFEFFfront,back')).toEqual([['front', 'back']]);
 	});
 
 	it('round-trips through toCsv', () => {
@@ -31,7 +31,9 @@ describe('parseCsv', () => {
 
 describe('parseCardCsv', () => {
 	it('skips a header row and blank lines and parses tags', () => {
-		const result = parseCardCsv('front,back,tags\nhola,hello,spanish #greetings\n\nadiós,goodbye\n');
+		const result = parseCardCsv(
+			'front,back,tags\nhola,hello,spanish #greetings\n\nadiós,goodbye\n'
+		);
 		expect(result.errors).toEqual([]);
 		expect(result.cards).toEqual([
 			{ front: 'hola', back: 'hello', tags: ['spanish', 'greetings'] },

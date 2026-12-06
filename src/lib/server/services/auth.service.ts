@@ -80,7 +80,8 @@ export async function signup(
 			return { user: toPublicUser(user), ...session };
 		});
 	} catch (err) {
-		if (isUniqueViolation(err)) throw new ConflictError('An account with this email already exists');
+		if (isUniqueViolation(err))
+			throw new ConflictError('An account with this email already exists');
 		throw err;
 	}
 }
@@ -132,7 +133,9 @@ export async function validateSession(
 
 export async function logout(token: string | null | undefined): Promise<void> {
 	if (!token) return;
-	await getDb().delete(sessions).where(eq(sessions.id, hashToken(token)));
+	await getDb()
+		.delete(sessions)
+		.where(eq(sessions.id, hashToken(token)));
 }
 
 export async function getUser(userId: string): Promise<PublicUser> {
@@ -178,7 +181,9 @@ export async function changePassword(
 
 /** Housekeeping: remove expired sessions. Returns the number deleted. */
 export async function purgeExpiredSessions(now = new Date()): Promise<number> {
-	const deleted = await getDb().delete(sessions).where(lt(sessions.expiresAt, now)).returning({ id: sessions.id });
+	const deleted = await getDb()
+		.delete(sessions)
+		.where(lt(sessions.expiresAt, now))
+		.returning({ id: sessions.id });
 	return deleted.length;
 }
-

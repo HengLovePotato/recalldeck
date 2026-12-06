@@ -54,7 +54,10 @@ export const sessions = pgTable(
 		userAgent: text('user_agent'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
-	(t) => [index('sessions_user_id_idx').on(t.userId), index('sessions_expires_at_idx').on(t.expiresAt)]
+	(t) => [
+		index('sessions_user_id_idx').on(t.userId),
+		index('sessions_expires_at_idx').on(t.expiresAt)
+	]
 );
 
 export const decks = pgTable(

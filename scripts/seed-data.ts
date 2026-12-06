@@ -62,36 +62,121 @@ export const DEMO_DECKS: SeedDeck[] = [
 	},
 	{
 		name: 'AWS Solutions Architect — core services',
-		description: 'What each service is for and the trade-offs that come up in architecture questions.',
+		description:
+			'What each service is for and the trade-offs that come up in architecture questions.',
 		color: 'indigo',
 		newPerDay: 3,
 		historyDays: 24,
 		cards: [
-			['Which S3 storage class suits data accessed less than once a quarter but needing millisecond retrieval?', 'S3 Glacier Instant Retrieval', 's3 storage'],
+			[
+				'Which S3 storage class suits data accessed less than once a quarter but needing millisecond retrieval?',
+				'S3 Glacier Instant Retrieval',
+				's3 storage'
+			],
 			['S3 Standard-IA minimum storage duration charge', '30 days', 's3 storage'],
-			['What does an S3 lifecycle rule do?', 'Transitions objects between storage classes or expires them after a set age', 's3'],
-			['Difference between a security group and a network ACL', 'Security groups are stateful and attach to ENIs; NACLs are stateless and apply to subnets', 'vpc security'],
-			['What gives instances in a private subnet outbound internet access?', 'A NAT gateway in a public subnet (route 0.0.0.0/0 to it)', 'vpc'],
+			[
+				'What does an S3 lifecycle rule do?',
+				'Transitions objects between storage classes or expires them after a set age',
+				's3'
+			],
+			[
+				'Difference between a security group and a network ACL',
+				'Security groups are stateful and attach to ENIs; NACLs are stateless and apply to subnets',
+				'vpc security'
+			],
+			[
+				'What gives instances in a private subnet outbound internet access?',
+				'A NAT gateway in a public subnet (route 0.0.0.0/0 to it)',
+				'vpc'
+			],
 			['VPC gateway endpoints are available for which services?', 'Amazon S3 and DynamoDB', 'vpc'],
-			['RDS Multi-AZ vs read replicas', 'Multi-AZ = synchronous standby for availability; read replicas = asynchronous copies for read scaling', 'rds databases'],
+			[
+				'RDS Multi-AZ vs read replicas',
+				'Multi-AZ = synchronous standby for availability; read replicas = asynchronous copies for read scaling',
+				'rds databases'
+			],
 			['Aurora storage auto-scales up to…', '128 TiB per cluster volume', 'aurora databases'],
-			['DynamoDB: what is a GSI?', 'Global secondary index — alternate partition/sort key, eventually consistent, own throughput', 'dynamodb databases'],
-			['When to choose DynamoDB on-demand capacity', 'Unpredictable or spiky traffic where you prefer pay-per-request over capacity planning', 'dynamodb'],
-			['SQS standard vs FIFO', 'Standard: at-least-once, best-effort order, near-unlimited throughput. FIFO: exactly-once processing, strict order, limited throughput', 'sqs messaging'],
-			['SQS visibility timeout', 'Time a received message stays hidden from other consumers before it reappears', 'sqs messaging'],
-			['SNS + SQS fan-out pattern', 'Publish once to an SNS topic, which delivers to multiple subscribed SQS queues', 'sns messaging'],
+			[
+				'DynamoDB: what is a GSI?',
+				'Global secondary index — alternate partition/sort key, eventually consistent, own throughput',
+				'dynamodb databases'
+			],
+			[
+				'When to choose DynamoDB on-demand capacity',
+				'Unpredictable or spiky traffic where you prefer pay-per-request over capacity planning',
+				'dynamodb'
+			],
+			[
+				'SQS standard vs FIFO',
+				'Standard: at-least-once, best-effort order, near-unlimited throughput. FIFO: exactly-once processing, strict order, limited throughput',
+				'sqs messaging'
+			],
+			[
+				'SQS visibility timeout',
+				'Time a received message stays hidden from other consumers before it reappears',
+				'sqs messaging'
+			],
+			[
+				'SNS + SQS fan-out pattern',
+				'Publish once to an SNS topic, which delivers to multiple subscribed SQS queues',
+				'sns messaging'
+			],
 			['Lambda maximum execution time', '15 minutes', 'lambda compute'],
-			['What is Lambda provisioned concurrency for?', 'Keeps functions initialised to avoid cold-start latency', 'lambda compute'],
-			['ALB vs NLB', 'ALB: layer 7, HTTP routing by path/host. NLB: layer 4, TCP/UDP, static IPs, ultra-low latency', 'elb networking'],
-			['CloudFront origin access control (OAC)', 'Lets CloudFront read a private S3 bucket so users cannot bypass the CDN', 'cloudfront'],
-			['Route 53 failover routing', 'Sends traffic to a primary record and fails over to a secondary when health checks fail', 'route53'],
-			['EBS gp3 vs io2', 'gp3: general purpose, baseline 3,000 IOPS, independent throughput. io2: provisioned IOPS for latency-sensitive databases', 'ebs storage'],
-			['EFS vs EBS', 'EFS is a shared NFS file system across AZs; EBS is block storage attached to one instance in one AZ', 'storage'],
-			['What does AWS KMS envelope encryption mean?', 'Data is encrypted with a data key, and the data key is encrypted with a KMS key', 'kms security'],
-			['IAM: identity-based vs resource-based policy', 'Identity-based attach to users/roles; resource-based attach to the resource (e.g. S3 bucket policy) and name principals', 'iam security'],
-			['Auto Scaling target tracking policy', 'Adjusts capacity to keep a metric (e.g. 50% CPU) near a target value', 'ec2 compute'],
-			['Spot Instances are best for…', 'Fault-tolerant, flexible workloads — up to 90% cheaper but can be interrupted with 2 minutes notice', 'ec2 cost'],
-			['AWS Backup does what?', 'Centrally manages and automates backups across services with backup plans and vaults', 'resilience']
+			[
+				'What is Lambda provisioned concurrency for?',
+				'Keeps functions initialised to avoid cold-start latency',
+				'lambda compute'
+			],
+			[
+				'ALB vs NLB',
+				'ALB: layer 7, HTTP routing by path/host. NLB: layer 4, TCP/UDP, static IPs, ultra-low latency',
+				'elb networking'
+			],
+			[
+				'CloudFront origin access control (OAC)',
+				'Lets CloudFront read a private S3 bucket so users cannot bypass the CDN',
+				'cloudfront'
+			],
+			[
+				'Route 53 failover routing',
+				'Sends traffic to a primary record and fails over to a secondary when health checks fail',
+				'route53'
+			],
+			[
+				'EBS gp3 vs io2',
+				'gp3: general purpose, baseline 3,000 IOPS, independent throughput. io2: provisioned IOPS for latency-sensitive databases',
+				'ebs storage'
+			],
+			[
+				'EFS vs EBS',
+				'EFS is a shared NFS file system across AZs; EBS is block storage attached to one instance in one AZ',
+				'storage'
+			],
+			[
+				'What does AWS KMS envelope encryption mean?',
+				'Data is encrypted with a data key, and the data key is encrypted with a KMS key',
+				'kms security'
+			],
+			[
+				'IAM: identity-based vs resource-based policy',
+				'Identity-based attach to users/roles; resource-based attach to the resource (e.g. S3 bucket policy) and name principals',
+				'iam security'
+			],
+			[
+				'Auto Scaling target tracking policy',
+				'Adjusts capacity to keep a metric (e.g. 50% CPU) near a target value',
+				'ec2 compute'
+			],
+			[
+				'Spot Instances are best for…',
+				'Fault-tolerant, flexible workloads — up to 90% cheaper but can be interrupted with 2 minutes notice',
+				'ec2 cost'
+			],
+			[
+				'AWS Backup does what?',
+				'Centrally manages and automates backups across services with backup plans and vaults',
+				'resilience'
+			]
 		]
 	},
 	{
@@ -133,7 +218,11 @@ export const DEMO_DECKS: SeedDeck[] = [
 			['Semitones in a perfect fifth', '7', 'intervals'],
 			['Semitones in a major third', '4', 'intervals'],
 			['Semitones in a minor seventh', '10', 'intervals'],
-			['Tritone = which intervals?', 'Augmented fourth / diminished fifth (6 semitones)', 'intervals'],
+			[
+				'Tritone = which intervals?',
+				'Augmented fourth / diminished fifth (6 semitones)',
+				'intervals'
+			],
 			['Major triad formula', '1 – 3 – 5', 'chords'],
 			['Minor triad formula', '1 – ♭3 – 5', 'chords'],
 			['Diminished triad formula', '1 – ♭3 – ♭5', 'chords'],

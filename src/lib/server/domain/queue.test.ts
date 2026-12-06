@@ -11,7 +11,12 @@ function c(state: QueueCard['state'], dueInMinutes: number, createdMinutesAgo = 
 	return { id: `c${seq}`, state, dueAt: at(dueInMinutes), createdAt: at(-createdMinutesAgo) };
 }
 
-const limits: QueueLimits = { newPerDay: 2, reviewsPerDay: 10, newDoneToday: 0, reviewsDoneToday: 0 };
+const limits: QueueLimits = {
+	newPerDay: 2,
+	reviewsPerDay: 10,
+	newDoneToday: 0,
+	reviewsDoneToday: 0
+};
 
 describe('buildQueue', () => {
 	it('shows due learning cards before reviews and new cards', () => {
@@ -42,7 +47,13 @@ describe('buildQueue', () => {
 	});
 
 	it('applies the daily new-card and review limits, minus what was done today', () => {
-		const cards = [c('new', 0, 3), c('new', 0, 2), c('new', 0, 1), c('review', -5), c('review', -4)];
+		const cards = [
+			c('new', 0, 3),
+			c('new', 0, 2),
+			c('new', 0, 1),
+			c('review', -5),
+			c('review', -4)
+		];
 		const q = buildQueue(
 			cards,
 			{ newPerDay: 2, reviewsPerDay: 3, newDoneToday: 1, reviewsDoneToday: 2 },
@@ -78,6 +89,10 @@ describe('buildQueue', () => {
 
 	it('returns an empty result for an empty deck', () => {
 		const q = buildQueue([], limits, NOW, END);
-		expect(q).toEqual({ next: null, counts: { new: 0, learning: 0, review: 0 }, nextLearningDueAt: null });
+		expect(q).toEqual({
+			next: null,
+			counts: { new: 0, learning: 0, review: 0 },
+			nextLearningDueAt: null
+		});
 	});
 });

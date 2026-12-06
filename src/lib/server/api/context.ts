@@ -55,7 +55,10 @@ export const requireAuth = createMiddleware<ApiEnv>(async (c, next) => {
 export const errorResponses = {
 	400: { description: 'Invalid input', content: { 'application/json': { schema: ErrorSchema } } },
 	401: { description: 'Not signed in', content: { 'application/json': { schema: ErrorSchema } } },
-	404: { description: 'Not found (or not yours)', content: { 'application/json': { schema: ErrorSchema } } }
+	404: {
+		description: 'Not found (or not yours)',
+		content: { 'application/json': { schema: ErrorSchema } }
+	}
 } as const;
 
 /** Add authentication middleware + security requirement to a route definition. */

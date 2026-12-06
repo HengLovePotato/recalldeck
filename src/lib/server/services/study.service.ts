@@ -46,7 +46,10 @@ function toStudyCard(card: Card, now: Date): StudyCard {
 }
 
 async function timezoneOf(userId: string): Promise<string> {
-	const u = await getDb().query.users.findFirst({ where: eq(users.id, userId), columns: { timezone: true } });
+	const u = await getDb().query.users.findFirst({
+		where: eq(users.id, userId),
+		columns: { timezone: true }
+	});
 	return u?.timezone ?? 'UTC';
 }
 
@@ -54,7 +57,11 @@ async function timezoneOf(userId: string): Promise<string> {
  * What to study next in a deck. Only candidate cards are loaded: due learning/review cards
  * and the oldest new cards that fit within today's limits.
  */
-export async function getStudyState(userId: string, deckId: string, now = new Date()): Promise<StudyState> {
+export async function getStudyState(
+	userId: string,
+	deckId: string,
+	now = new Date()
+): Promise<StudyState> {
 	const deck = await getOwnedDeck(userId, deckId);
 	const db = getDb();
 	const tz = await timezoneOf(userId);

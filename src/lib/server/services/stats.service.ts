@@ -23,7 +23,14 @@ export interface Stats {
 	/** Share of review-state answers that weren't "Again" in the window ("true retention"). */
 	retention: { answered: number; passed: number; rate: number | null };
 	forecast: { date: string; due: number }[];
-	cards: { new: number; learning: number; young: number; mature: number; suspended: number; total: number };
+	cards: {
+		new: number;
+		learning: number;
+		young: number;
+		mature: number;
+		suspended: number;
+		total: number;
+	};
 	totals: { reviews: number; minutes: number };
 }
 
@@ -31,7 +38,11 @@ export interface Stats {
 export const MATURE_DAYS = 21;
 const FORECAST_DAYS = 7;
 
-export async function getStats(userId: string, rawQuery: unknown = {}, now = new Date()): Promise<Stats> {
+export async function getStats(
+	userId: string,
+	rawQuery: unknown = {},
+	now = new Date()
+): Promise<Stats> {
 	const { days, deckId } = parseOrThrow(statsQuerySchema, rawQuery);
 	const db = getDb();
 	const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
@@ -43,7 +54,10 @@ export async function getStats(userId: string, rawQuery: unknown = {}, now = new
 	const firstDay = addDaysToKey(today, -(days - 1));
 	const windowStart = startOfDay(firstDay, tz);
 	const localDay = sql<string>`to_char(${reviewLogs.reviewedAt} at time zone ${tz}, 'YYYY-MM-DD')`;
-	const logScope = and(eq(reviewLogs.userId, userId), deckId ? eq(reviewLogs.deckId, deckId) : undefined);
+	const logScope = and(
+		eq(reviewLogs.userId, userId),
+		deckId ? eq(reviewLogs.deckId, deckId) : undefined
+	);
 
 	const [studyDays, perDay, retentionRows, totalRows] = await Promise.all([
 		db.selectDistinct({ day: localDay }).from(reviewLogs).where(logScope),
@@ -63,7 +77,9 @@ export async function getStats(userId: string, rawQuery: unknown = {}, now = new
 				passed: sql<number>`count(*) filter (where ${reviewLogs.rating} > 1)::int`
 			})
 			.from(reviewLogs)
-			.where(and(logScope, eq(reviewLogs.stateBefore, 'review'), gte(reviewLogs.reviewedAt, windowStart))),
+			.where(
+				and(logScope, eq(reviewLogs.stateBefore, 'review'), gte(reviewLogs.reviewedAt, windowStart))
+			),
 		db
 			.select({
 				reviews: sql<number>`count(*)::int`,
@@ -131,7 +147,12 @@ export async function getStats(userId: string, rawQuery: unknown = {}, now = new
 
 	return {
 		timezone: tz,
-		today: { date: today, reviews: todayStat.reviews, goal: user.dailyGoal, minutes: todayStat.minutes },
+		today: {
+			date: today,
+			reviews: todayStat.reviews,
+			goal: user.dailyGoal,
+			minutes: todayStat.minutes
+		},
 		streak: computeStreaks(
 			studyDays.map((d) => d.day),
 			today

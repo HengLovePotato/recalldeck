@@ -11,7 +11,12 @@ describe('decks', () => {
 			body: { name: '  Japanese N5 kanji ', description: 'JLPT prep', color: 'rose', newPerDay: 15 }
 		});
 		expect(created.status).toBe(201);
-		expect(created.body).toMatchObject({ name: 'Japanese N5 kanji', color: 'rose', newPerDay: 15, reviewsPerDay: 200 });
+		expect(created.body).toMatchObject({
+			name: 'Japanese N5 kanji',
+			color: 'rose',
+			newPerDay: 15,
+			reviewsPerDay: 200
+		});
 
 		const list = await call('GET', '/decks', { token });
 		expect(list.body).toHaveLength(1);
@@ -24,7 +29,10 @@ describe('decks', () => {
 			dueToday: { new: 0, learning: 0, review: 0 }
 		});
 
-		const updated = await call('PATCH', `/decks/${created.body.id}`, { token, body: { reviewsPerDay: 50 } });
+		const updated = await call('PATCH', `/decks/${created.body.id}`, {
+			token,
+			body: { reviewsPerDay: 50 }
+		});
 		expect(updated.status).toBe(200);
 		expect(updated.body.reviewsPerDay).toBe(50);
 
@@ -36,13 +44,20 @@ describe('decks', () => {
 		const a = await signup();
 		const b = await signup();
 		await createDeck(a.token, { name: 'Biology' });
-		expect((await call('POST', '/decks', { token: a.token, body: { name: 'Biology' } })).status).toBe(409);
-		expect((await call('POST', '/decks', { token: b.token, body: { name: 'Biology' } })).status).toBe(201);
+		expect(
+			(await call('POST', '/decks', { token: a.token, body: { name: 'Biology' } })).status
+		).toBe(409);
+		expect(
+			(await call('POST', '/decks', { token: b.token, body: { name: 'Biology' } })).status
+		).toBe(201);
 	});
 
 	it('validates limits and names', async () => {
 		const { token } = await signup();
-		const res = await call('POST', '/decks', { token, body: { name: '', newPerDay: -1, reviewsPerDay: 99999, color: 'neon' } });
+		const res = await call('POST', '/decks', {
+			token,
+			body: { name: '', newPerDay: -1, reviewsPerDay: 99999, color: 'neon' }
+		});
 		expect(res.status).toBe(400);
 		const paths = res.body.error.details.map((d: { path: string }) => d.path);
 		expect(paths).toEqual(expect.arrayContaining(['name', 'newPerDay', 'reviewsPerDay', 'color']));
@@ -77,10 +92,22 @@ describe('cards', () => {
 	it('creates, edits, suspends, resets and deletes a card', async () => {
 		const { token } = await signup();
 		const deck = await createDeck(token);
-		const card = await createCard(token, deck.id, { front: 'el perro', back: 'the dog', tags: ['Animals', '#a1', 'animals'] });
-		expect(card).toMatchObject({ state: 'new', suspended: false, tags: ['animals', 'a1'], reps: 0 });
+		const card = await createCard(token, deck.id, {
+			front: 'el perro',
+			back: 'the dog',
+			tags: ['Animals', '#a1', 'animals']
+		});
+		expect(card).toMatchObject({
+			state: 'new',
+			suspended: false,
+			tags: ['animals', 'a1'],
+			reps: 0
+		});
 
-		const edited = await call('PATCH', `/cards/${card.id}`, { token, body: { back: 'the dog (m.)', suspended: true } });
+		const edited = await call('PATCH', `/cards/${card.id}`, {
+			token,
+			body: { back: 'the dog (m.)', suspended: true }
+		});
 		expect(edited.body).toMatchObject({ back: 'the dog (m.)', suspended: true });
 
 		const counts = (await call('GET', `/decks/${deck.id}`, { token })).body.counts;
@@ -97,7 +124,10 @@ describe('cards', () => {
 	it('requires both sides and limits field length', async () => {
 		const { token } = await signup();
 		const deck = await createDeck(token);
-		const res = await call('POST', `/decks/${deck.id}/cards`, { token, body: { front: '   ', back: 'x'.repeat(4001) } });
+		const res = await call('POST', `/decks/${deck.id}/cards`, {
+			token,
+			body: { front: '   ', back: 'x'.repeat(4001) }
+		});
 		expect(res.status).toBe(400);
 		expect(res.body.error.details.map((d: { path: string }) => d.path)).toEqual(['front', 'back']);
 	});
@@ -107,7 +137,11 @@ describe('cards', () => {
 		const deck = await createDeck(token);
 		await createCard(token, deck.id, { front: 'la manzana', back: 'the apple', tags: ['food'] });
 		await createCard(token, deck.id, { front: 'el pan', back: 'the bread', tags: ['food'] });
-		const s = await createCard(token, deck.id, { front: 'el tren', back: 'the train', tags: ['travel'] });
+		const s = await createCard(token, deck.id, {
+			front: 'el tren',
+			back: 'the train',
+			tags: ['travel']
+		});
 		await call('PATCH', `/cards/${s.id}`, { token, body: { suspended: true } });
 
 		const byText = await call('GET', `/decks/${deck.id}/cards?q=APPLE`, { token });
@@ -134,7 +168,8 @@ describe('cards', () => {
 		const { token } = await signup();
 		const deck = await createDeck(token, { name: 'Capitals of Europe' });
 		await createCard(token, deck.id, { front: 'France', back: 'Paris' });
-		const csv = 'front,back,tags\nfrance,Paris,dup\nGermany,Berlin,europe\n"Italy, Republic of",Rome,europe south\nSpain\nGermany,Berlin again\n';
+		const csv =
+			'front,back,tags\nfrance,Paris,dup\nGermany,Berlin,europe\n"Italy, Republic of",Rome,europe south\nSpain\nGermany,Berlin again\n';
 		const res = await call('POST', `/decks/${deck.id}/import`, { token, body: { csv } });
 		expect(res.status).toBe(200);
 		expect(res.body).toEqual({
@@ -157,8 +192,18 @@ describe('cards', () => {
 		const deck = await createDeck(owner.token);
 		const card = await createCard(owner.token, deck.id);
 		expect((await call('GET', `/cards/${card.id}`, { token: intruder.token })).status).toBe(404);
-		expect((await call('PATCH', `/cards/${card.id}`, { token: intruder.token, body: { front: 'x' } })).status).toBe(404);
-		expect((await call('POST', `/cards/${card.id}/review`, { token: intruder.token, body: { rating: 3 } })).status).toBe(404);
+		expect(
+			(await call('PATCH', `/cards/${card.id}`, { token: intruder.token, body: { front: 'x' } }))
+				.status
+		).toBe(404);
+		expect(
+			(
+				await call('POST', `/cards/${card.id}/review`, {
+					token: intruder.token,
+					body: { rating: 3 }
+				})
+			).status
+		).toBe(404);
 		expect((await call('DELETE', `/cards/${card.id}`, { token: intruder.token })).status).toBe(404);
 	});
 });

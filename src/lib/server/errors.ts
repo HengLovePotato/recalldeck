@@ -26,7 +26,11 @@ export class AppError extends Error {
 
 	toJSON() {
 		return {
-			error: { code: this.code, message: this.message, ...(this.details ? { details: this.details } : {}) }
+			error: {
+				code: this.code,
+				message: this.message,
+				...(this.details ? { details: this.details } : {})
+			}
 		};
 	}
 }

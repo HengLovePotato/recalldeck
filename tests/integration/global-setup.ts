@@ -9,7 +9,8 @@ import pg from 'pg';
 
 export default async function setup() {
 	const url =
-		process.env.TEST_DATABASE_URL ?? 'postgres://recalldeck:recalldeck@localhost:5432/recalldeck_test';
+		process.env.TEST_DATABASE_URL ??
+		'postgres://recalldeck:recalldeck@localhost:5432/recalldeck_test';
 	if (!/test/i.test(new URL(url).pathname)) {
 		throw new Error(`Refusing to wipe a database whose name doesn't contain "test": ${url}`);
 	}

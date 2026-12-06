@@ -86,7 +86,13 @@ function answer(card: SimCard, random: () => number): Rating {
 	return 4;
 }
 
-function simulate(deck: SeedDeck, simCards: SimCard[], tz: string, skip: Set<number>, random: () => number) {
+function simulate(
+	deck: SeedDeck,
+	simCards: SimCard[],
+	tz: string,
+	skip: Set<number>,
+	random: () => number
+) {
 	const logs: SimLog[] = [];
 	const today = dayKey(new Date(), tz);
 
@@ -96,7 +102,11 @@ function simulate(deck: SeedDeck, simCards: SimCard[], tz: string, skip: Set<num
 		const dayStart = startOfDay(key, tz);
 		const dayEnd = startOfDay(addDaysToKey(key, 1), tz);
 		// Study sometime between 07:00 and 22:00 local time.
-		let t = new Date(dayStart.getTime() + (7 + Math.floor(random() * 15)) * 3_600_000 + Math.floor(random() * 3_600_000));
+		let t = new Date(
+			dayStart.getTime() +
+				(7 + Math.floor(random() * 15)) * 3_600_000 +
+				Math.floor(random() * 3_600_000)
+		);
 		let newDone = 0;
 		let reviewsDone = 0;
 
@@ -104,7 +114,12 @@ function simulate(deck: SeedDeck, simCards: SimCard[], tz: string, skip: Set<num
 			const visible = simCards.filter((c) => c.createdAt <= t);
 			const q = buildQueue(
 				visible,
-				{ newPerDay: deck.newPerDay, reviewsPerDay: 200, newDoneToday: newDone, reviewsDoneToday: reviewsDone },
+				{
+					newPerDay: deck.newPerDay,
+					reviewsPerDay: 200,
+					newDoneToday: newDone,
+					reviewsDoneToday: reviewsDone
+				},
 				t,
 				dayEnd
 			);
@@ -181,7 +196,14 @@ async function seedAccount(account: (typeof ACCOUNTS)[number], passwordHash: str
 					const createdAt = recent
 						? new Date(Math.min(Date.now(), todayStart.getTime() + 60_000 + i * 1000))
 						: new Date(Date.now() - Math.max(1, daysAgo) * 86_400_000 + i * 1000);
-					return { deckId: deck.id, front, back, tags: parseTags(tags), createdAt, dueAt: createdAt };
+					return {
+						deckId: deck.id,
+						front,
+						back,
+						tags: parseTags(tags),
+						createdAt,
+						dueAt: createdAt
+					};
 				})
 			)
 			.returning();

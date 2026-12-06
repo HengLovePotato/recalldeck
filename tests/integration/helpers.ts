@@ -28,13 +28,21 @@ export async function call<T = any>(
 	const res = await api.request(`/api/v1${path}`, { method, headers, body });
 	const text = await res.text();
 	let parsed: unknown = text;
-	if (res.headers.get('content-type')?.includes('application/json') && text) parsed = JSON.parse(text);
+	if (res.headers.get('content-type')?.includes('application/json') && text)
+		parsed = JSON.parse(text);
 	return { status: res.status, body: parsed as T, headers: res.headers };
 }
 
 let counter = 0;
 
-export async function signup(overrides: Partial<{ email: string; password: string; displayName: string; timezone: string }> = {}) {
+export async function signup(
+	overrides: Partial<{
+		email: string;
+		password: string;
+		displayName: string;
+		timezone: string;
+	}> = {}
+) {
 	counter++;
 	const body = {
 		email: `user${counter}-${Date.now()}@example.com`,
@@ -44,29 +52,43 @@ export async function signup(overrides: Partial<{ email: string; password: strin
 		...overrides
 	};
 	const res = await call('POST', '/auth/signup', { body });
-	if (res.status !== 201) throw new Error(`signup failed: ${res.status} ${JSON.stringify(res.body)}`);
-	return { token: res.body.token as string, user: res.body.user, password: body.password, email: body.email };
+	if (res.status !== 201)
+		throw new Error(`signup failed: ${res.status} ${JSON.stringify(res.body)}`);
+	return {
+		token: res.body.token as string,
+		user: res.body.user,
+		password: body.password,
+		email: body.email
+	};
 }
 
 export async function createDeck(token: string, body: Record<string, unknown> = {}) {
 	const res = await call('POST', '/decks', { token, body: { name: `Deck ${++counter}`, ...body } });
-	if (res.status !== 201) throw new Error(`createDeck failed: ${res.status} ${JSON.stringify(res.body)}`);
+	if (res.status !== 201)
+		throw new Error(`createDeck failed: ${res.status} ${JSON.stringify(res.body)}`);
 	return res.body;
 }
 
-export async function createCard(token: string, deckId: string, body: Record<string, unknown> = {}) {
+export async function createCard(
+	token: string,
+	deckId: string,
+	body: Record<string, unknown> = {}
+) {
 	const res = await call('POST', `/decks/${deckId}/cards`, {
 		token,
 		body: { front: `front ${++counter}`, back: `back ${counter}`, ...body }
 	});
-	if (res.status !== 201) throw new Error(`createCard failed: ${res.status} ${JSON.stringify(res.body)}`);
+	if (res.status !== 201)
+		throw new Error(`createCard failed: ${res.status} ${JSON.stringify(res.body)}`);
 	return res.body;
 }
 
 /** Wipe all rows between tests (schema stays). */
 export function useCleanDatabase() {
 	beforeEach(async () => {
-		await getDb().execute(sql`truncate table review_logs, cards, decks, sessions, users restart identity cascade`);
+		await getDb().execute(
+			sql`truncate table review_logs, cards, decks, sessions, users restart identity cascade`
+		);
 		authLimiter.reset();
 	});
 	afterAll(async () => {
