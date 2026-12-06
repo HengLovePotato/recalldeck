@@ -56,7 +56,7 @@ export async function getStats(userId: string, rawQuery: unknown = {}, now = new
 			})
 			.from(reviewLogs)
 			.where(and(logScope, gte(reviewLogs.reviewedAt, windowStart)))
-			.groupBy(localDay),
+			.groupBy(sql`1`), // ordinal: the expression has bound parameters
 		db
 			.select({
 				answered: sql<number>`count(*)::int`,
@@ -116,7 +116,7 @@ export async function getStats(userId: string, rawQuery: unknown = {}, now = new
 					sql`${cards.dueAt} < ${forecastEnd}`
 				)
 			)
-			.groupBy(dueDay)
+			.groupBy(sql`1`)
 	]);
 
 	const forecastMap = new Map(forecastRows.map((r) => [r.day, r.due]));
